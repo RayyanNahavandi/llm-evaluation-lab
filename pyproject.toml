@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-evaluation-lab"
+version = "0.1.0"
+description = "Reproducible evaluation for retrieval and LLM-powered question answering."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.9.0",
+    "typer>=0.12.0",
+]
+
+[project.optional-dependencies]
+judge = ["anthropic>=0.40.0"]
+tracking = ["mlflow>=2.18.0"]
+dev = ["pytest>=8.3.0", "ruff>=0.8.0"]
+
+[project.scripts]
+llm-eval = "llm_eval.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
