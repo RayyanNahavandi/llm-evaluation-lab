@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+from typing import Annotated
 
 import typer
 
@@ -14,11 +15,23 @@ app = typer.Typer(add_completion=False, help="Run repeatable retrieval and answe
 
 @app.command()
 def evaluate(
-    dataset: Path = typer.Option(..., exists=True, readable=True, help="JSONL evaluation dataset."),
-    k: int = typer.Option(5, min=1, help="Cutoff used for ranking metrics."),
-    output: Path = typer.Option(Path("reports/latest.json"), help="Where to write the JSON report."),
-    judge: bool = typer.Option(False, help="Run optional Claude faithfulness and relevance scoring."),
-    mlflow: bool = typer.Option(False, help="Log aggregate metrics and the report to MLflow."),
+    dataset: Annotated[
+        Path,
+        typer.Option(exists=True, readable=True, help="JSONL evaluation dataset."),
+    ],
+    k: Annotated[int, typer.Option(min=1, help="Cutoff used for ranking metrics.")] = 5,
+    output: Annotated[
+        Path,
+        typer.Option(help="Where to write the JSON report."),
+    ] = Path("reports/latest.json"),
+    judge: Annotated[
+        bool,
+        typer.Option(help="Run optional Claude faithfulness and relevance scoring."),
+    ] = False,
+    mlflow: Annotated[
+        bool,
+        typer.Option(help="Log aggregate metrics and the report to MLflow."),
+    ] = False,
 ) -> None:
     cases = load_dataset(dataset)
     case_scores = [score_case(case, k=k) for case in cases]
@@ -73,7 +86,12 @@ def evaluate(
             mlflow.log_metrics(aggregate)
             mlflow.log_artifact(str(report_path))
 
-    typer.echo(json.dumps({"case_count": len(cases), "aggregate": aggregate, "report": str(report_path)}, indent=2))
+    typer.echo(
+        json.dumps(
+            {"case_count": len(cases), "aggregate": aggregate, "report": str(report_path)},
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 import math
 import re
 from collections import Counter
-from typing import Iterable
+from collections.abc import Iterable
 
 
 def precision_at_k(relevant_ids: Iterable[str], retrieved_ids: list[str], k: int) -> float:
@@ -90,12 +90,7 @@ def score_case(case, k: int = 5) -> dict[str, float | str | None]:
 
 
 def aggregate_scores(case_scores: list[dict[str, float | str | None]]) -> dict[str, float]:
-    metric_names = {
-        key
-        for row in case_scores
-        for key in row
-        if key != "case_id"
-    }
+    metric_names = {key for row in case_scores for key in row if key != "case_id"}
     aggregate: dict[str, float] = {}
     for name in sorted(metric_names):
         values = [

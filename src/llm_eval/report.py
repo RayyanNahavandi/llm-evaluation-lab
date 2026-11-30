@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -15,7 +15,7 @@ def write_report(
     path = Path(output_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     report = {
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "created_at": datetime.now(UTC).isoformat(),
         "dataset": str(dataset_path),
         "k": k,
         "case_count": len(case_scores),
