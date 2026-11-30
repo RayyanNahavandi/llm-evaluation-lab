@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+from dotenv import load_dotenv
 
 from llm_eval.config import Settings
 from llm_eval.dataset import load_dataset
@@ -33,6 +34,7 @@ def evaluate(
         typer.Option(help="Log aggregate metrics and the report to MLflow."),
     ] = False,
 ) -> None:
+    load_dotenv()
     cases = load_dataset(dataset)
     case_scores = [score_case(case, k=k) for case in cases]
     settings = Settings.from_env()
@@ -40,7 +42,7 @@ def evaluate(
     if judge:
         api_key = os.getenv("ANTHROPIC_API_KEY")
         if not api_key:
-            raise typer.BadParameter("Set ANTHROPIC_API_KEY before using --judge.")
+            raise typer.BadParameter("Set ANTHROPIC_API_KEY in .env before using --judge.")
         try:
             from llm_eval.judge import judge_answer
         except ImportError as exc:
