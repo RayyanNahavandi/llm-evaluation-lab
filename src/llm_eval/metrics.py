@@ -81,9 +81,10 @@ def score_case(case, k: int = 5) -> dict[str, float | str | None]:
         if case.reference_answer and case.generated_answer
         else None
     )
+    # An answer with no citations should score zero, not disappear from the average.
     scores["citation_recall"] = (
         citation_recall(case.relevant_chunk_ids, case.cited_chunk_ids)
-        if case.cited_chunk_ids
+        if case.generated_answer
         else None
     )
     return scores

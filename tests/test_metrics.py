@@ -1,11 +1,13 @@
 import pytest
 
+from llm_eval.dataset import EvaluationCase
 from llm_eval.metrics import (
     citation_recall,
     ndcg_at_k,
     precision_at_k,
     recall_at_k,
     reciprocal_rank,
+    score_case,
     token_f1,
 )
 
@@ -30,6 +32,18 @@ def test_token_f1_is_case_and_punctuation_insensitive():
 
 def test_citation_recall_uses_relevant_source_ids():
     assert citation_recall(["a", "b"], ["a", "c"]) == 0.5
+
+
+def test_answer_without_citations_is_scored_as_zero():
+    case = EvaluationCase(
+        id="no-citations",
+        question="What is RBAC?",
+        relevant_chunk_ids=["rbac-source"],
+        retrieved_chunk_ids=["rbac-source"],
+        reference_answer="RBAC assigns permissions to roles.",
+        generated_answer="RBAC assigns permissions to roles.",
+    )
+    assert score_case(case)["citation_recall"] == 0.0
 
 
 def test_k_must_be_positive():

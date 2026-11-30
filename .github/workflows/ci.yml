@@ -20,5 +20,9 @@ jobs:
           pip install -e ".[dev]"
       - name: Lint
         run: ruff check .
-      - name: Test
+      - name: Unit tests
         run: pytest -q
+      - name: CLI smoke test
+        run: |
+          python -m llm_eval.cli --help
+          python -m llm_eval.cli --dataset datasets/sample.jsonl --k 3 --output reports/ci.json
